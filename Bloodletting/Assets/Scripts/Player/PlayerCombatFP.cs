@@ -31,7 +31,6 @@ public class PlayerCombatFP : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform knifeSpawnPoint;
     [SerializeField] private GameObject knifePrefab;
-    [SerializeField] private Transform orientation;
     [SerializeField] private Transform chestHeight;
     public GameObject vfxPrefab;
     PlayerInputSubscription_FPS getInput;
@@ -48,10 +47,10 @@ public class PlayerCombatFP : MonoBehaviour
     // ~~~
     #region Combat Settings
     [field: Header("Combat Settings")]
-    [field: SerializeField] public bool EnableHPKnives { get; private set; }
+    [field: SerializeField] public HeldKnifeState knifeState {get; private set; }
     [field: SerializeField] public float atkCD { get; private set; } = 0.5f;
     [field: SerializeField, Tooltip("The amount of time an attack input is buffered before it expires.")] public float atkBuffer { get; private set; } = 0.2f;
-    
+    [field: SerializeField] public float maxKnifeLifetime { get; private set; } = 10;
     float atkBufferCounter = 0; // note: different from cooldown, this is a buffer that allows to queue an attack
                                 // basically, every time the input is pressed, the buffer counter acts like an expiring ticket.
                                 // Once the "ticket" expires, the input is no longer valid, and cannot be consumed for an attack.
@@ -71,22 +70,30 @@ public class PlayerCombatFP : MonoBehaviour
     [SerializeField] private LayerMask obstructionMask;
     float retrieveBuffer = 0.2f;
     float retrieveBufferCounter = 0f;
+    bool finisherPending = false;
     #endregion
     // ~~~
-    #region Knife Tracking Settings
+    #region Knife Tracking / Inventory Settings
     [field: Header("Knife Tracking")]
+    [field: SerializeField] public List<KnifeProjectile> SpawnedKnives { get; private set; } = new List<KnifeProjectile>();
     [field: SerializeField] public int maxKnives {get; private set; } = 1 ;
     [field: SerializeField] public int heldKnives {get; private set; } = 0;
-    [field: SerializeField] public HeldKnifeState knifeState {get; private set; }
-    [field: SerializeField] public float maxKnifeLifetime { get; private set; } = 10;
-    [field: SerializeField] public List<KnifeProjectile> SpawnedKnives { get; private set; } = new List<KnifeProjectile>();
     #endregion
     // ~~~
-    [Header("Health-Related Retrieval Settings")]
+    [field: Header("Health-Related Retrieval Settings")]
+    [field: SerializeField] public bool EnableHPKnives { get; private set; }
+    readonly Dictionary<KnifeProjectile, Coroutine> healQTEs = new();
+    int activeSlows;
     [SerializeField] private bool healQTEEnabled = true; // if the player is allowed to enter a QTE state when aiming at a knife travelling toward them
+    [SerializeField, Range(1f, 45f)] private float healQTEAngle = 15f;
     [SerializeField] private float healQTERange = 3f; // the range at which time is slowed when aiming at a knife travelling toward the player
     [SerializeField] private float QTETimeScale = 0.2f; // the time scale when aiming at a knife travelling toward the player
-    private bool isInQTE = false; // if the player is currently in a QTE state (time slowed)
+    [SerializeField] private float timeSlowDuration = 1f;
+    [SerializeField] private float knifeSelfHealAmnt = 10;
+    [SerializeField] private float knifeSelfDamageAmnt = 10;
+    [SerializeField] private float finisherSelfHealAmnt = 20;
+    [SerializeField] private float finisherSelfDamageAmnt = 20;
+    [SerializeField] private float finisherSelfDamageHPThreshold = 0.6f;
     // ~~~
     #region Event System
     [Header("Events")]
@@ -94,6 +101,7 @@ public class PlayerCombatFP : MonoBehaviour
     public UnityEvent<bool> OnADS;
     public UnityEvent OnKnifeThrown;
     public UnityEvent OnFinisher;
+    public UnityEvent OnHQTESuccess;
     #endregion
 
     private void Start()
@@ -108,12 +116,12 @@ public class PlayerCombatFP : MonoBehaviour
         AttackInputHandler();
         RetrieveInputHandler();
 
-        TryRetrieve();
-    }
-    private void FixedUpdate()
-    {
         TryAttack();
-        //TryRetrieve();
+        if(healQTEEnabled && EnableHPKnives)
+        { 
+            HandleHealQTE(); 
+        }
+        TryRetrieve();
     }
 
     #region Input Handlers
@@ -166,7 +174,8 @@ public class PlayerCombatFP : MonoBehaviour
         }
     }
     #endregion
-    
+
+    #region Attack Functionality
     private void TryAttack() // actually execute attack if conditions are met (called in FixedUpdate to avoid frame rate issues)
     {
         if (heldKnives <= 0) { return; }
@@ -219,6 +228,13 @@ public class PlayerCombatFP : MonoBehaviour
 
         Invoke(nameof(ResetAtk), atkCD); // reset attack after cooldown)
     }
+    void ResetAtk()
+    {
+        canAttack = true;
+    }
+    #endregion
+
+    #region Retrieveal & Finisher Functionality
     private void TryRetrieve()
     {
         if (retrieveBufferCounter <= 0) return;
@@ -239,6 +255,7 @@ public class PlayerCombatFP : MonoBehaviour
             // if in an enemy + close to knife, perform special attack (+bonus damage) and retrieve knife
             if(IsInFinisherRange(knifeToRetrieve))
             {
+                finisherPending = true;
                 pendingFinisherEnemy = enemy;
                 Vector3 vfxSpawn = knifeToRetrieve.transform.position;
 
@@ -264,11 +281,25 @@ public class PlayerCombatFP : MonoBehaviour
 
     public void ResolveFinisher()
     {
+        if (!finisherPending) return;
+        finisherPending = false;
+
         EnemyHealth enemy = pendingFinisherEnemy;
-        //KnifeProjectile knife = pendingFinisherKnife;
-        // clear banked knife + enemy
+
         pendingFinisherEnemy = null;
-        //pendingFinisherKnife = null;
+
+        if (health.IsBelowHealthThreshold(finisherSelfDamageHPThreshold))
+        {
+            health.TakeDamage(-finisherSelfHealAmnt);
+        }
+        else
+        {
+            if(health.currentOverhealth > 0)
+            {
+                health.ClearOverhealth();
+            }
+            else health.TakeDamage(finisherSelfDamageAmnt);
+        }
 
         if (enemy != null && !enemy.isDead) enemy.TakeDamage(finisherDamage);
         //if (knife != null) knife.QuickReturnToPlayer();
@@ -283,26 +314,6 @@ public class PlayerCombatFP : MonoBehaviour
         float dist = Vector3.Distance(Camera.main.transform.position, knife.transform.position);
         return dist < retrieveFinisherRange;
     }
-    public bool IsInHealQTERange(KnifeProjectile knife)
-    {
-        if (knife == null || knife.State != KnifeProjState.Retrieving) return false;
-        float dist = Vector3.Distance(Camera.main.transform.position, knife.transform.position);
-        return dist < healQTERange;
-    }
-
-    // HEAL QTE BREAKDOWN
-    // 1. Once a knife in retrieving state is within range (reference point is the camera), time slows down to QTETimeScale
-    // 2. If the player is aiming at the knife, and presses the retrieve button, the knife is retrieved and a portion of health is restored
-    // 2.a. If the player does not press the retrieve button in time, the knife will hit the player and deal damage (make sure to enable player collision while in retrieval state in knife script)
-    //      (The knife is still retrieved in this instance, but the player takes damage instead of healing.)
-
-    public void CheckForKnivesInRange()
-    {
-        // might just wanna do a circle cast around the player instead? idk...
-
-
-    }
-
     private KnifeProjectile FindKnifeInView()
     {
         Transform cam = Camera.main.transform;
@@ -335,11 +346,85 @@ public class PlayerCombatFP : MonoBehaviour
         //Debug.Log("Best Match is: " + bestMatch);
         return bestMatch;
     }
-
-    void ResetAtk()
+    #endregion
+    #region Heal QTE Functionality
+    // HEAL QTE BREAKDOWN
+    // 1. Once a knife in retrieving state is within range (reference point is the camera), time slows down to QTETimeScale
+    // 2. If the player is aiming at the knife, and presses the retrieve button, the knife is retrieved and a portion of health is restored
+    // 2.a. If the player does not press the retrieve button in time, the knife will hit the player and deal damage (make sure to enable player collision while in retrieval state in knife script)
+    //      (The knife is still retrieved in this instance, but the player takes damage instead of healing.)
+    void HandleHealQTE()
     {
-        canAttack = true;
+        // 1. start a QTE for any retrieving knife that just entered range
+        Collider[] hits = Physics.OverlapSphere(chestHeight.position, healQTERange);
+        foreach (Collider c in hits)
+        {
+            KnifeProjectile knife = c.GetComponent<KnifeProjectile>();
+            if (knife == null || knife.State != KnifeProjState.Retrieving) continue;
+            if (healQTEs.ContainsKey(knife)) continue;
+
+            healQTEs[knife] = StartCoroutine(HealQTECoroutine(knife));
+        }
+
+        // 2. let the player retrieve one
+        if (healQTEs.Count > 0 && retrieveBufferCounter > 0)
+        {
+            retrieveBufferCounter = 0;
+            KnifeProjectile target = FindHealKnifeInView();
+            if (target != null) ResolveHealQTE(target, success: true);
+        }
     }
+
+    IEnumerator HealQTECoroutine(KnifeProjectile knife)
+    {
+        BeginSlow();
+        yield return new WaitForSecondsRealtime(timeSlowDuration);
+
+        // player didn't act in time
+        ResolveHealQTE(knife, success: false, calledFromCoroutine: true);
+    }
+
+    void ResolveHealQTE(KnifeProjectile knife, bool success, bool calledFromCoroutine = false)
+    {
+        if (!healQTEs.Remove(knife, out Coroutine co)) return; // already resolved
+
+        if (!calledFromCoroutine) StopCoroutine(co); // don't stop a coroutine from inside itself
+        EndSlow();
+
+        if (success)
+        {
+            health.TakeDamage(-knifeSelfHealAmnt); // negative = heal 
+            OnHQTESuccess?.Invoke();
+        }
+        else health.TakeDamage(knifeSelfDamageAmnt);
+
+        if (knife != null) knife.QuickReturnToPlayer();
+    }
+
+    KnifeProjectile FindHealKnifeInView()
+    {
+        Transform cam = Camera.main.transform;
+        float bestDot = Mathf.Cos(healQTEAngle * Mathf.Deg2Rad);
+        KnifeProjectile best = null;
+
+        foreach (var knife in healQTEs.Keys) // read-only loop, mutate after
+        {
+            if (knife == null) continue;
+            if (knife.State != KnifeProjState.Retrieving) continue; // redundant maybe?
+            float dot = Vector3.Dot(cam.forward, (knife.transform.position - cam.position).normalized);
+            if (dot > bestDot) { bestDot = dot; best = knife; }
+        }
+        return best;
+    }
+    public void OnRetrievingKnifeHitPlayer(KnifeProjectile knife)
+    {
+        ResolveHealQTE(knife, false);
+    }
+
+    void BeginSlow() { activeSlows++; Time.timeScale = QTETimeScale; }
+    void EndSlow() { activeSlows = Mathf.Max(0, activeSlows - 1); if (activeSlows == 0) Time.timeScale = 1f; }
+#endregion
+
     public void AddKnife(int amount)
     {
         heldKnives = Mathf.Clamp(heldKnives + amount, 0, maxKnives);

@@ -179,12 +179,34 @@ public class PlayerHealth : Health, IDamageable
         OnDamageTaken?.Invoke(isHealAttack);
         activeRegenBuffer = regenBufferTime; // Reset the regeneration buffer time after taking damage
     }
+    public void ClearOverhealth()
+    {
+        currentOverhealth = 0;
+        OnOverhealthChanged.Invoke(currentOverhealth);
+
+        currentHealth -= maxHealth * 0.1f;
+        OnHealthChanged.Invoke(currentHealth);
+
+        activeOverhealthTimerBuffer = overhealthTimerBuffer; // Reset the overhealth timer buffer after taking damage to overhealth
+        activeRegenBuffer = regenBufferTime;
+    }
     public override void Die()
     {
         // Implement death logic here
         //Debug.Log("Player has died.");
         OnDeath?.Invoke();
         Time.timeScale = 0f;
+    }
+    public bool IsBelowHealthThreshold(float pThreshold)
+    {
+        if(currentOverhealth > 0 || currentHealth >= maxHealth * pThreshold)
+        {
+            return false;
+        }
+        else
+        {
+            return true;
+        }
     }
 
     #region Debug Methods

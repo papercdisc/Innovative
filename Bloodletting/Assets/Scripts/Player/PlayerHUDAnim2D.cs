@@ -18,6 +18,7 @@ public class PlayerHUDAnim2D : MonoBehaviour
         if(PlayerCombatFP.Instance != null) // legacy script
         {        
             PlayerCombatFP.Instance.OnADS.AddListener(ADSStatus);
+            PlayerCombatFP.Instance.OnHQTESuccess.AddListener(() => animator.SetTrigger("OnHQTESuccess"));
             PlayerCombatFP.Instance.OnKnifeThrown.AddListener(() => animator.SetTrigger("OnThrow"));
             PlayerCombatFP.Instance.OnFinisher.AddListener(() => animator.SetTrigger("OnFinisher"));
         }
@@ -27,12 +28,6 @@ public class PlayerHUDAnim2D : MonoBehaviour
             cm.AttackHandler.OnKnifeThrown.AddListener(() => animator.SetTrigger("OnThrow"));
             cm.RetrieveHandler.OnFinisher.AddListener(() => animator.SetTrigger("OnFinisher"));
         }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     public void FinisherSlow(int num)

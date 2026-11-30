@@ -127,7 +127,7 @@ public class KnifeProjectile : MonoBehaviour
 
         if (other.gameObject.GetComponent<PlayerHealth>())
         {
-            QuickReturnToPlayer();
+            PlayerCombatFP.Instance.OnRetrievingKnifeHitPlayer(this);
             return; //ignore player collision
         }
 
