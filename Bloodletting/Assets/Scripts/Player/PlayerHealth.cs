@@ -28,6 +28,7 @@ public class PlayerHealth : Health, IDamageable
 
     [Header("Health Stats")]
     [field: SerializeField] public float maxHealth { get; private set; } = 100f;
+    [field: SerializeField] public float maxOverhealth { get; private set; } = 100f;
     [field: SerializeField] public float currentHealth { get; private set; }
 
     [Header("Overhealth")]
@@ -43,8 +44,10 @@ public class PlayerHealth : Health, IDamageable
     [SerializeField] private float regenBufferTime = 3f;
     private float activeRegenBuffer;
 
-    [Header("Regen Modes")]
+    [Header("Mode Toggles")]
     public bool enableRegen = true;
+    [Tooltip ("If set to true, the player will die if the overhealth safe timer expires. Otherwise, player dies on reaching max overhealth.")]
+    public bool enableOverhealthTimer;
     public bool isConstant;
 
     void Start()
@@ -118,14 +121,27 @@ public class PlayerHealth : Health, IDamageable
                 return;
             }
 
-            activeOverhealthSafeTime -= Time.deltaTime;
-            
-            if (activeOverhealthSafeTime <= 0)
+            if(enableOverhealthTimer)
+            {            
+                activeOverhealthSafeTime -= Time.deltaTime;
+
+                if (activeOverhealthSafeTime <= 0)
+                {
+                    Die(); // Player dies if overhealth is not reduced in time
+                }
+            }
+            else
             {
-                Die(); // Player dies if overhealth is not reduced in time
+                if(currentOverhealth > maxOverhealth)
+                {
+                    currentOverhealth = maxOverhealth; // Ensure overhealth does not exceed max overhealth
+                    OnOverhealthChanged.Invoke(currentOverhealth);
+
+                    Die(); // Player dies if overhealth exceeds max overhealth
+                }
             }
         }
-        else activeOverhealthSafeTime = overhealthSafeTime; // Reset the safe time when overhealth is reduced to 0
+        else if(enableOverhealthTimer) activeOverhealthSafeTime = overhealthSafeTime; // Reset the safe time when overhealth is reduced to 0
     }
 
     public override void TakeDamage(float dmg)

@@ -2869,6 +2869,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Crosshair
       objectReference: {fileID: 0}
+    - target: {fileID: 594767088305537923, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_Color.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 594767088305537923, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_Color.g
+      value: 0.6603774
+      objectReference: {fileID: 0}
+    - target: {fileID: 594767088305537923, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_Color.r
+      value: 0.24826217
+      objectReference: {fileID: 0}
     - target: {fileID: 783636017566801711, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -2879,11 +2891,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1083289103475837721, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1083289103475837721, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1187302560691269177, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_AnchorMax.x
@@ -2896,6 +2908,18 @@ PrefabInstance:
     - target: {fileID: 1187302560691269177, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_AnchorMin.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1577293296473257585, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1577293296473257585, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1577293296473257585, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2904421779066554868, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_Pivot.x
@@ -2997,6 +3021,18 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 6912111247324164133, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_Color.b
+      value: 0.1843137
+      objectReference: {fileID: 0}
+    - target: {fileID: 6912111247324164133, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6912111247324164133, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_Color.r
+      value: 0.6784314
+      objectReference: {fileID: 0}
     - target: {fileID: 7031590370491680583, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_SortingOrder
       value: 1
@@ -3004,6 +3040,10 @@ PrefabInstance:
     - target: {fileID: 7031590370491680583, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7071224515159428168, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3184,6 +3224,10 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 179338688026911488, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: finisherDamage
+      value: 45
+      objectReference: {fileID: 0}
+    - target: {fileID: 179338688026911488, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
       propertyPath: knifeSpawnPoint
       value: 
       objectReference: {fileID: 520807987}
@@ -3202,6 +3246,10 @@ PrefabInstance:
     - target: {fileID: 179338688026911488, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
       propertyPath: finisherSelfDamageHPThreshold
       value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 179338688026911488, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: <toggleADSMode>k__BackingField
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 179338688026911488, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
       propertyPath: <EnableHPKnives>k__BackingField
@@ -3254,6 +3302,10 @@ PrefabInstance:
     - target: {fileID: 645348321216337127, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5516227701486839148, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: regenRate
+      value: 7.5
       objectReference: {fileID: 0}
     - target: {fileID: 5516227701486839148, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
       propertyPath: enableRegen

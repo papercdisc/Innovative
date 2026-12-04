@@ -65,6 +65,7 @@ public class PlayerCombatFP : MonoBehaviour
     [SerializeField] private float retrieveRange = 25f;
     [SerializeField] private float closeRetrieveRange = 5f;
     [SerializeField] private float finisherDamage = 60f;
+    [SerializeField] private float overhealthFinisherDMGMultiplier = 1.5f; // multiplier for finisher damage based on current overhealth
     [SerializeField] private float retrieveFinisherRange = 5f; // range for unique enemy finisher retrieval 
     [SerializeField, Range(1f, 30f), Tooltip("Half-angle of FOV cone for retrieving knives.")] private float retrieveAngle = 8f;
     [SerializeField] private LayerMask obstructionMask;
@@ -288,6 +289,8 @@ public class PlayerCombatFP : MonoBehaviour
 
         pendingFinisherEnemy = null;
 
+        if (enemy != null && !enemy.isDead) enemy.TakeDamage(finisherDamage + (health.currentOverhealth * overhealthFinisherDMGMultiplier));
+        
         if (health.IsBelowHealthThreshold(finisherSelfDamageHPThreshold))
         {
             health.TakeDamage(-finisherSelfHealAmnt);
@@ -300,8 +303,6 @@ public class PlayerCombatFP : MonoBehaviour
             }
             else health.TakeDamage(finisherSelfDamageAmnt);
         }
-
-        if (enemy != null && !enemy.isDead) enemy.TakeDamage(finisherDamage);
         //if (knife != null) knife.QuickReturnToPlayer();
     }
     public bool IsInFinisherRange(KnifeProjectile knife)

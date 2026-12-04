@@ -49,6 +49,7 @@ public class PlayerHealthUI : MonoBehaviour
 
     private void Update()
     {
+        if (playerHealth != null && playerHealth.enableOverhealthTimer)
         UpdateOverhealthTimer();
     }
 
@@ -98,11 +99,12 @@ public class PlayerHealthUI : MonoBehaviour
         else if (healthPercentage >= highHealthThreshold)
         {
             float alphaMulti = 0.3f; // highest percentage of max alpha to reach before overhealth;
+            float overhealthPercentage = playerHealth.currentOverhealth / playerHealth.maxOverhealth;
 
             // find proper alpha based on how high the health is
-            if(playerHealth.currentOverhealth > 0)
+            if (playerHealth.currentOverhealth > 0)
             {
-                currentAlpha = Mathf.Lerp(maxAlpha * alphaMulti, 0f, (playerHealth.currentOverhealth / (playerHealth.maxHealth * 1.5f)) * 2f); // if we have overhealth, make the overlay more intense (up to double the max alpha)
+                currentAlpha = Mathf.Lerp(maxAlpha * alphaMulti, 1f, overhealthPercentage); // if we have overhealth, make the overlay more intense (up to double the max alpha)
             }
             else
             {
