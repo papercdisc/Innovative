@@ -113,8 +113,9 @@ public class PlayerCombatFP : MonoBehaviour
 
     private void Update()
     {
-        ADSInputHandler();
-        AttackInputHandler();
+        //ADSInputHandler();
+        //AttackInputHandler();
+        AttackInputHoldRelease();
         RetrieveInputHandler();
 
         TryAttack();
@@ -158,6 +159,28 @@ public class PlayerCombatFP : MonoBehaviour
             atkBufferCounter = atkBuffer; // reset buffer ticket
         }
         else if (atkBufferCounter > 0)
+        {
+            atkBufferCounter -= Time.deltaTime; // decrement buffer ticket
+        }
+    }
+    private void AttackInputHoldRelease()
+    {
+        if(heldKnives <= 0) { knifeState = HeldKnifeState.Melee; OnADS?.Invoke(false); return; } // if no knives, force melee state
+
+        if (getInput.AttackPressedThisFrame) // consider ADS state if player has knives + is pressing and holding attack input
+        {
+            knifeState = HeldKnifeState.Aiming;
+            OnADS?.Invoke(true);
+            atkHoldTime = 0f;
+        }
+        else if (getInput.AttackHeld) { atkHoldTime += Time.deltaTime; } // increment while held
+        else if(getInput.AttackReleasedThisFrame) {
+            atkBufferCounter = atkBuffer; // reset buffer ticket
+            atkHoldTime = 0f; 
+            OnADS?.Invoke(false);
+        }
+
+        if (atkBufferCounter > 0)
         {
             atkBufferCounter -= Time.deltaTime; // decrement buffer ticket
         }

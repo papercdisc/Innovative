@@ -4,11 +4,11 @@ using UnityEngine;
 
 public class KnifeProjectile : MonoBehaviour
 {
+    [Header("References")]
+    public PlayerKnifeInventory PlayerInventory;
     Rigidbody rb;
     Collider col;
     Vector3 velocity;
-    [Header("References")]
-    public PlayerKnifeInventory PlayerInventory;
 
     [Header("VFX")]
     public GameObject vfxPrefab;
@@ -16,7 +16,7 @@ public class KnifeProjectile : MonoBehaviour
     [Header("Properties")]
     public Vector3 moveDir;
     public float projSpeed = 10f;
-    public float retrieveSpeed = 20f;
+    public float turnSpeed = 10f;
     public float projDamage = 10f;
     public float lifetime = 10; // determined by PlayerCombatFP
 
@@ -26,14 +26,24 @@ public class KnifeProjectile : MonoBehaviour
     [SerializeField, Tooltip("Adds vertical tilt to launch direction (compensates for arc)")] 
     float upwardBias = 0.1f;
 
+    [Header("Retrieval Properties")]
+    [SerializeField] float retrieveSpeed = 20f;
+    [SerializeField] float leadAmount = 1.2f;     // >1 = wider swing / overshoot
+    [SerializeField] float minLead = 2f;          // keeps a curve when knife is beside/behind the ray
+    Vector3 retrieveStart; // starting position for bezier curve
+    float retrieveT; // time tracking for bezier curve
+    float retrieveLength; 
+
     // HashSet is like a list but cannot have duplicate items + items don't have an index
     // its also faster at pulling up items than .Contains is
     // useful in this instance because we just need to know if enemies have been hit or not
     HashSet<EnemyHealth> enemiesHitOnRetrieve = new HashSet<EnemyHealth>();
 
+    // === state tracking ===
     KnifeProjState state = KnifeProjState.InFlight;
     public KnifeProjState State => state;
-
+    
+    // === Temp References ===
     EnemyHealth stuckEnemy;
     Transform returnTarget;
 
@@ -83,11 +93,16 @@ public class KnifeProjectile : MonoBehaviour
         }
         if(state == KnifeProjState.Retrieving) // straight 
         {
-            Vector3 toTarget = returnTarget.position - transform.position;
-            rb.linearVelocity = toTarget.normalized * retrieveSpeed; // move in direction to target
+            //Vector3 toTarget = returnTarget.position - transform.position;
+            //float rotateAmount = Vector3.Cross(transform.forward, toTarget.normalized).y; // get the angle between the knife's forward direction and the target direction
 
-            if (rb.linearVelocity.sqrMagnitude > 0.01f) // if moving, face move direction
-                transform.rotation = Quaternion.LookRotation(rb.linearVelocity);
+            //rb.angularVelocity = new Vector3(0, - rotateAmount * turnSpeed, 0); // rotate towards target
+            //rb.linearVelocity = toTarget.normalized * retrieveSpeed; // move in direction to target
+
+            //if (rb.linearVelocity.sqrMagnitude > 0.01f) // if moving, face move direction
+            //    transform.rotation = Quaternion.LookRotation(rb.linearVelocity);
+
+            RetrieveUpdate();
         }
     }
 
@@ -119,6 +134,31 @@ public class KnifeProjectile : MonoBehaviour
 
         rb.isKinematic = false;
         col.isTrigger = true; // when retrieving, we don't want collision.
+
+        // set initial curve-related variables
+        retrieveStart = transform.position;
+        retrieveT = 0f;
+        retrieveLength = Vector3.Distance(retrieveStart, target.position) * 1.2f; // rough arc length (unreasonable to calculate exact length every frame, so its just an estimate)
+    }
+    void RetrieveUpdate()
+    {
+        Transform cam = Camera.main.transform;
+        Vector3 p0 = retrieveStart;
+        Vector3 p2 = returnTarget.position;           // live, so the player can keep moving
+        Vector3 fwd = cam.forward;
+
+        float along = Mathf.Max(Vector3.Dot(p0 - p2, fwd), minLead) * leadAmount;
+        Vector3 p1 = p2 + fwd * along; // p1 is the knife's position projected on the camera's forward vector
+
+        retrieveT = Mathf.Min(1f, retrieveT + retrieveSpeed * Time.fixedDeltaTime / retrieveLength); // calculate progress along the curve based on speed and estimated length
+        float t = retrieveT;
+
+        Vector3 pos = (1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * p1 + t * t * p2; // based on bezier curve formula: B(t) = (1-t)²·P0 + 2(1-t)t·P1 + t²·P2
+        Vector3 tangent = 2 * (1 - t) * (p1 - p0) + 2 * t * (p2 - p1);
+
+        rb.linearVelocity = (pos - rb.position) / Time.fixedDeltaTime; // keeps trigger events working
+        if (tangent.sqrMagnitude > 0.001f)
+            transform.rotation = Quaternion.LookRotation(tangent);
     }
 
     private void OnTriggerEnter(Collider other)

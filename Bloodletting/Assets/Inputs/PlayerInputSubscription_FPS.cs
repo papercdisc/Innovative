@@ -29,6 +29,7 @@ public class PlayerInputSubscription_FPS : MonoBehaviour
     // Attack input
     public bool AttackPressedThisFrame { get; private set; } = false;
     public bool AttackHeld { get; private set; } = false;
+    public bool AttackReleasedThisFrame { get; private set; } = false;
 
     public bool RetrievePressedThisFrame { get; private set; } = false;
 
@@ -97,7 +98,11 @@ public class PlayerInputSubscription_FPS : MonoBehaviour
         {
             AttackPressedThisFrame = false; // reset attack input after it has been read by the player combat script, so that it doesn't keep attacking every frame
         }
-        if(RetrievePressedThisFrame == true)
+        if (AttackReleasedThisFrame == true)
+        {
+            AttackReleasedThisFrame = false; // reset attack input after it has been read by the player combat script, so that it doesn't keep attacking every frame
+        }
+        if (RetrievePressedThisFrame == true)
         {
             RetrievePressedThisFrame = false; // reset retrieve input after it has been read by the player combat script, so that it doesn't keep retrieving every frame
         }
@@ -149,6 +154,10 @@ public class PlayerInputSubscription_FPS : MonoBehaviour
         if (ctx.performed)
         {
             AttackPressedThisFrame = ctx.ReadValueAsButton();
+        }
+        if(ctx.canceled)
+        {
+            AttackReleasedThisFrame = !ctx.ReadValueAsButton();
         }
         GetDeviceOnInput(ctx);
     }
