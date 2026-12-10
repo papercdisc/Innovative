@@ -16,6 +16,8 @@ public class PlayerHealthUI : MonoBehaviour
     [SerializeField] private float lowHealthThreshold = 0.3f;
     [SerializeField] private float highHealthThreshold = 0.9f;
 
+    [Header("UI Animation")]
+    public Animator onHitAnimator;
 
     private PlayerHealth playerHealth;
     private void Start()
@@ -117,5 +119,19 @@ public class PlayerHealthUI : MonoBehaviour
         }
 
         damageOverlay.color = new Color(damageOverlay.color.r, damageOverlay.color.g, damageOverlay.color.b, currentAlpha);
+    }
+    public void PlayOnHitAnimation(bool isHeal)
+    {
+        if (onHitAnimator != null)
+        {
+            if(isHeal)
+            {
+                onHitAnimator.SetTrigger("Healed");
+            }
+            else
+            {
+                onHitAnimator.SetTrigger("Damaged");
+            }
+        }
     }
 }
