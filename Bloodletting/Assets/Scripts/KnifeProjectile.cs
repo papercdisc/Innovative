@@ -32,7 +32,7 @@ public class KnifeProjectile : MonoBehaviour
     [SerializeField] float minLead = 2f;          // keeps a curve when knife is beside/behind the ray
     Vector3 retrieveStart; // starting position for bezier curve
     float retrieveT; // time tracking for bezier curve
-    float retrieveLength; 
+    float retrieveLength;
 
     // HashSet is like a list but cannot have duplicate items + items don't have an index
     // its also faster at pulling up items than .Contains is
@@ -93,6 +93,7 @@ public class KnifeProjectile : MonoBehaviour
         }
         if(state == KnifeProjState.Retrieving) // straight 
         {
+
             //Vector3 toTarget = returnTarget.position - transform.position;
             //float rotateAmount = Vector3.Cross(transform.forward, toTarget.normalized).y; // get the angle between the knife's forward direction and the target direction
 
@@ -101,6 +102,7 @@ public class KnifeProjectile : MonoBehaviour
 
             //if (rb.linearVelocity.sqrMagnitude > 0.01f) // if moving, face move direction
             //    transform.rotation = Quaternion.LookRotation(rb.linearVelocity);
+
 
             RetrieveUpdate();
         }
@@ -172,7 +174,7 @@ public class KnifeProjectile : MonoBehaviour
         }
 
         EnemyHealth enemy = other.gameObject.GetComponentInParent<EnemyHealth>();
-        if (enemy) // equivalent to (enemy != null)
+        if (enemy && enemy != stuckEnemy) // equivalent to (enemy != null)
         {
             PierceEnemy(enemy, 1.35f);
             Instantiate(vfxPrefab, other.transform.position, Quaternion.LookRotation(other.transform.forward), this.gameObject.transform);

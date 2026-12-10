@@ -72,6 +72,7 @@ public class PlayerCombatFP : MonoBehaviour
     float retrieveBuffer = 0.2f;
     float retrieveBufferCounter = 0f;
     bool finisherPending = false;
+
     #endregion
     // ~~~
     #region Knife Tracking / Inventory Settings
@@ -163,6 +164,7 @@ public class PlayerCombatFP : MonoBehaviour
             atkBufferCounter -= Time.deltaTime; // decrement buffer ticket
         }
     }
+
     private void AttackInputHoldRelease()
     {
         if(heldKnives <= 0) { knifeState = HeldKnifeState.Melee; OnADS?.Invoke(false); return; } // if no knives, force melee state
