@@ -174,6 +174,7 @@ public class PlayerCombatFP : MonoBehaviour
             knifeState = HeldKnifeState.Aiming;
             OnADS?.Invoke(true);
             atkHoldTime = 0f;
+            health.TakeDamage(knifeSelfDamageAmnt);
         }
         else if (getInput.AttackHeld) { atkHoldTime += Time.deltaTime; } // increment while held
         else if(getInput.AttackReleasedThisFrame) {
