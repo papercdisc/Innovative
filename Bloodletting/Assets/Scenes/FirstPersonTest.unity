@@ -3065,7 +3065,7 @@ Animator:
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 7d6dca9dbab418c44b6c4c4adbaeca1a, type: 2}
   m_CullingMode: 0
-  m_UpdateMode: 0
+  m_UpdateMode: 2
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
@@ -3541,6 +3541,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1514588008853299390, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
+      propertyPath: heartAnim
+      value: 
+      objectReference: {fileID: 1950694262}
+    - target: {fileID: 1514588008853299390, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: HBAnimator
       value: 
       objectReference: {fileID: 2732037373079363142}
@@ -3726,7 +3730,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6912111247324164133, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_FillAmount
-      value: 0.6
+      value: 0.33
       objectReference: {fileID: 0}
     - target: {fileID: 6912111247324164133, guid: af809b1e3148f6c49b294522c6236e19, type: 3}
       propertyPath: m_FillMethod
@@ -3813,7 +3817,7 @@ Animator:
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 5a836bf23a845de4db41b9e7f4521a0f, type: 2}
   m_CullingMode: 0
-  m_UpdateMode: 0
+  m_UpdateMode: 2
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0

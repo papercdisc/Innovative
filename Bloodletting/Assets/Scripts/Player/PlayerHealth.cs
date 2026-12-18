@@ -63,6 +63,7 @@ public class PlayerHealth : Health, IDamageable
         {
             RTHealthRegen();
         }
+
         HandleOverhealth();
     }
 
@@ -74,23 +75,37 @@ public class PlayerHealth : Health, IDamageable
             return;
         }
 
-        if (isConstant)
+        if (isConstant) // constant regen
         {
-            if (currentHealth < maxHealth)
+            if(enableLayeredHPBar)
+            {
+                if (currentHealth < maxHealth)
+                {
+                    currentHealth += regenRate * Time.deltaTime;
+                    currentHealth = Mathf.Min(currentHealth, maxHealth);
+                    OnHealthChanged?.Invoke(currentHealth);
+                }
+                else
+                {
+                    currentHealth = maxHealth; // Ensure health does not exceed max health
+                    currentOverhealth += regenRate * Time.deltaTime; // Regenerate overhealth
+
+                    OnOverhealthChanged.Invoke(currentOverhealth);
+                }
+            }
+            else // single layer health regen
             {
                 currentHealth += regenRate * Time.deltaTime;
                 currentHealth = Mathf.Min(currentHealth, maxHealth);
-                OnHealthChanged?.Invoke(currentHealth);
-            }
-            else
-            {
-                currentHealth = maxHealth; // Ensure health does not exceed max health
-                currentOverhealth += regenRate * Time.deltaTime; // Regenerate overhealth
-
-                OnOverhealthChanged.Invoke(currentOverhealth);
+                OnHealthChanged.Invoke(currentHealth);
+                if (currentHealth >= maxHealth)
+                {
+                    currentHealth = maxHealth; // Ensure health does not exceed max health
+                    Die();
+                }
             }
         }
-        else
+        else // regen in bursts
         {
             if (enableLayeredHPBar)
             {
@@ -111,7 +126,7 @@ public class PlayerHealth : Health, IDamageable
             {
                 currentHealth += regenRate;
                 currentHealth = Mathf.Min(currentHealth, maxHealth);
-                OnHealthChanged?.Invoke(currentHealth);
+                OnHealthChanged.Invoke(currentHealth);
 
                 if (currentHealth >= maxHealth)
                 {
@@ -129,6 +144,8 @@ public class PlayerHealth : Health, IDamageable
 
     public void HandleOverhealth()
     {
+        if (!enableLayeredHPBar) return;
+
         if (currentOverhealth > 0)
         {
             if (activeOverhealthTimerBuffer > 0) // buffer time (set on hit)
@@ -177,7 +194,7 @@ public class PlayerHealth : Health, IDamageable
         bool dead = currentHealth <= 0 || currentHealth >= maxHealth;
         currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth); // Ensure health does not go below 0 or above max health
 
-        OnHealthChanged?.Invoke(currentHealth);
+        OnHealthChanged.Invoke(currentHealth);
         if(dead)
         {
             Die();

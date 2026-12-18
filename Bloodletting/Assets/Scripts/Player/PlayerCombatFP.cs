@@ -294,7 +294,21 @@ public class PlayerCombatFP : MonoBehaviour
             }
             else // normal retrieve
             {
-                enemy.TakeDamage(knifeToRetrieve.projDamage * 0.75f);
+                float damageToTake = knifeToRetrieve.projDamage * 0.75f; // take 75% of the knife's damage if retrieving from an enemy
+
+                if(enemy.currentHealth - damageToTake <= 0) // if the enemy would die from this damage, make sure to check for knives other than the one being retrieved and return them to the player as well
+                {
+                    KnifeProjectile[] otherStuckKnives = enemy.GetComponentsInChildren<KnifeProjectile>();
+                    foreach (KnifeProjectile knife in otherStuckKnives)
+                    {
+                        if (knife != knifeToRetrieve) // don't destroy the knife being retrieved, only the others
+                        {
+                            knife.SetRetrieving(chestHeight);
+                        }
+                    }
+                }
+
+                enemy.TakeDamage(damageToTake);
 
                 knifeToRetrieve.SetRetrieving(chestHeight);
             }
@@ -315,7 +329,19 @@ public class PlayerCombatFP : MonoBehaviour
 
         pendingFinisherEnemy = null;
 
-        if (enemy != null && !enemy.isDead) enemy.TakeDamage(finisherDamage + (health.currentOverhealth * overhealthFinisherDMGMultiplier));
+        if (enemy != null && !enemy.isDead) { 
+            float damageToTake = finisherDamage + (health.currentOverhealth * overhealthFinisherDMGMultiplier);
+            if (enemy.currentHealth - damageToTake <= 0) // if the enemy would die from this damage, make sure to check for remaining knives and return them to the player as well
+            {
+                KnifeProjectile[] otherStuckKnives = enemy.GetComponentsInChildren<KnifeProjectile>();
+                foreach (KnifeProjectile knife in otherStuckKnives)
+                {
+                    knife.QuickReturnToPlayer();
+                }
+            }
+
+            enemy.TakeDamage(damageToTake);
+        }
         
         if(health.enableLayeredHPBar)
         {

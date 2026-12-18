@@ -7,6 +7,7 @@ public class PlayerHealthUI : MonoBehaviour
     [Header("Health Bars")]
     [SerializeField] private Slider healthBar;
     [SerializeField] private Animator HBAnimator;
+    [SerializeField] private Animator heartAnim;
     [SerializeField] private TMP_Text healthText;
     [SerializeField] private Slider overhealthBar;
     [SerializeField] private Slider overhealthTimer;
@@ -31,24 +32,35 @@ public class PlayerHealthUI : MonoBehaviour
         {
             // set max values
             healthBar.maxValue = playerHealth.maxHealth;
-            overhealthBar.maxValue = playerHealth.maxHealth; // might change later, just for current UI configuration
-            overhealthTimer.maxValue = playerHealth.overhealthSafeTime;
 
-            // set initial values
-            healthBar.value = playerHealth.currentHealth;
-            overhealthBar.value = playerHealth.currentOverhealth;
-
-            if (playerHealth.currentOverhealth > 0)
+            if (playerHealth.enableLayeredHPBar) // only show overhealth bar if layered health bar is enabled
             {
-                overhealthBar.gameObject.SetActive(true);
+                overhealthBar.maxValue = playerHealth.maxHealth; // might change later, just for current UI configuration
+                overhealthTimer.maxValue = playerHealth.overhealthSafeTime;
+                
+                overhealthBar.value = playerHealth.currentOverhealth;
+
+                if (playerHealth.currentOverhealth > 0)
+                {
+                    overhealthBar.gameObject.SetActive(true);
+                }
+                else
+                {
+                    overhealthBar.gameObject.SetActive(false);
+                }
+            
+                playerHealth.OnOverhealthChanged.AddListener(UpdateOverhealthBar);
             }
             else
             {
                 overhealthBar.gameObject.SetActive(false);
+                overhealthTimer.gameObject.SetActive(false);
             }
 
+            // set initial values
+            healthBar.value = playerHealth.currentHealth;
+
             playerHealth.OnHealthChanged.AddListener(UpdateHealthBar);
-            playerHealth.OnOverhealthChanged.AddListener(UpdateOverhealthBar);
         }
     }
 
@@ -66,24 +78,35 @@ public class PlayerHealthUI : MonoBehaviour
         {
             healthText.text = $"<b>{Mathf.RoundToInt(newValue)}</b>%";
         }
-        if(HBAnimator != null)
+        if(HBAnimator != null && heartAnim != null)
         {
-            if(playerHealth.currentHealth > playerHealth.maxHealth * 0.66f)
+            HBAnimator.ResetTrigger("High");
+            heartAnim.ResetTrigger("High");
+            HBAnimator.ResetTrigger("Mid");
+            heartAnim.ResetTrigger("Mid");
+            HBAnimator.ResetTrigger("Low");
+            heartAnim.ResetTrigger("Low");
+            if (newValue > playerHealth.maxHealth * 0.66f)
             {
                 HBAnimator.SetTrigger("High");
+                heartAnim.SetTrigger("High");
             }
-            else if(playerHealth.currentHealth > playerHealth.maxHealth * 0.33f)
+            else if(newValue > playerHealth.maxHealth * 0.33f)
             {
                 HBAnimator.SetTrigger("Mid");
+                heartAnim.SetTrigger("Mid");
             }
             else
             {
                 HBAnimator.SetTrigger("Low");
+                heartAnim.SetTrigger("Low");
             }
         }
     }
     public void UpdateOverhealthBar(float newValue)
     {
+        if (!playerHealth.enableLayeredHPBar) return;
+
         UpdateDamageOverlay(playerHealth.currentHealth);
 
         if (newValue > 0)
