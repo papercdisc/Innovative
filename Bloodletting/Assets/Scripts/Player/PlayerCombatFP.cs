@@ -174,7 +174,7 @@ public class PlayerCombatFP : MonoBehaviour
             knifeState = HeldKnifeState.Aiming;
             OnADS?.Invoke(true);
             atkHoldTime = 0f;
-            health.TakeDamage(knifeSelfDamageAmnt);
+            //health.TakeDamage(knifeSelfDamageAmnt);
         }
         else if (getInput.AttackHeld) { atkHoldTime += Time.deltaTime; } // increment while held
         else if(getInput.AttackReleasedThisFrame) {
@@ -317,17 +317,33 @@ public class PlayerCombatFP : MonoBehaviour
 
         if (enemy != null && !enemy.isDead) enemy.TakeDamage(finisherDamage + (health.currentOverhealth * overhealthFinisherDMGMultiplier));
         
-        if (health.IsBelowHealthThreshold(finisherSelfDamageHPThreshold))
+        if(health.enableLayeredHPBar)
         {
-            health.TakeDamage(-finisherSelfHealAmnt);
+            if (health.IsBelowHealthThreshold(finisherSelfDamageHPThreshold))
+            {
+                health.TakeDamage(-finisherSelfHealAmnt);
+            }
+            else
+            {
+                if (health.currentOverhealth > 0)
+                {
+                    health.ClearOverhealth();
+                }
+                else health.TakeDamage(finisherSelfDamageAmnt);
+            }
         }
         else
         {
-            if(health.currentOverhealth > 0)
+            if(health.currentHealth > health.maxHealth * .5f)
             {
-                health.ClearOverhealth();
+                float damageToTake = health.currentHealth - (health.maxHealth * .5f); // if above 50%, damage to match
+                health.TakeDamage(damageToTake);
             }
-            else health.TakeDamage(finisherSelfDamageAmnt);
+            else if(health.currentHealth < health.maxHealth * .5f) // if below 50%, heal to match
+            {
+                float damageToTake =  (health.maxHealth * .5f) - health.currentHealth;
+                health.TakeDamage(-(damageToTake));
+            }
         }
         //if (knife != null) knife.QuickReturnToPlayer();
     }

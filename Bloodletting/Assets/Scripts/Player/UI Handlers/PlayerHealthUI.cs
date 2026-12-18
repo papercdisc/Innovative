@@ -1,10 +1,13 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class PlayerHealthUI : MonoBehaviour
 {
     [Header("Health Bars")]
     [SerializeField] private Slider healthBar;
+    [SerializeField] private Animator HBAnimator;
+    [SerializeField] private TMP_Text healthText;
     [SerializeField] private Slider overhealthBar;
     [SerializeField] private Slider overhealthTimer;
 
@@ -59,6 +62,25 @@ public class PlayerHealthUI : MonoBehaviour
     {
         UpdateDamageOverlay(playerHealth.currentHealth);
         healthBar.value = newValue;
+        if(healthText != null)
+        {
+            healthText.text = $"<b>{Mathf.RoundToInt(newValue)}</b>%";
+        }
+        if(HBAnimator != null)
+        {
+            if(playerHealth.currentHealth > playerHealth.maxHealth * 0.66f)
+            {
+                HBAnimator.SetTrigger("High");
+            }
+            else if(playerHealth.currentHealth > playerHealth.maxHealth * 0.33f)
+            {
+                HBAnimator.SetTrigger("Mid");
+            }
+            else
+            {
+                HBAnimator.SetTrigger("Low");
+            }
+        }
     }
     public void UpdateOverhealthBar(float newValue)
     {
@@ -100,17 +122,23 @@ public class PlayerHealthUI : MonoBehaviour
         }
         else if (healthPercentage >= highHealthThreshold)
         {
-            float alphaMulti = 0.3f; // highest percentage of max alpha to reach before overhealth;
-            float overhealthPercentage = playerHealth.currentOverhealth / playerHealth.maxOverhealth;
+            if (playerHealth.enableLayeredHPBar) { 
+                float alphaMulti = 0.3f; // highest percentage of max alpha to reach before overhealth;
+                float overhealthPercentage = playerHealth.currentOverhealth / playerHealth.maxOverhealth;
 
-            // find proper alpha based on how high the health is
-            if (playerHealth.currentOverhealth > 0)
-            {
-                currentAlpha = Mathf.Lerp(maxAlpha * alphaMulti, 1f, overhealthPercentage); // if we have overhealth, make the overlay more intense (up to double the max alpha)
+                // find proper alpha based on how high the health is
+                if (playerHealth.currentOverhealth > 0)
+                {
+                    currentAlpha = Mathf.Lerp(maxAlpha * alphaMulti, 1f, overhealthPercentage); // if we have overhealth, make the overlay more intense (up to double the max alpha)
+                }
+                else
+                {
+                    currentAlpha = Mathf.Lerp(0f, maxAlpha * alphaMulti, (healthPercentage - highHealthThreshold) / (1f - highHealthThreshold));
+                }
             }
             else
             {
-                currentAlpha = Mathf.Lerp(0f, maxAlpha * alphaMulti, (healthPercentage - highHealthThreshold) / (1f - highHealthThreshold));
+                currentAlpha = Mathf.Lerp(0f, maxAlpha, (healthPercentage - highHealthThreshold) / (1f - highHealthThreshold));
             }
         }
         else

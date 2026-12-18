@@ -49,6 +49,7 @@ public class PlayerHealth : Health, IDamageable
     [Tooltip ("If set to true, the player will die if the overhealth safe timer expires. Otherwise, player dies on reaching max overhealth.")]
     public bool enableOverhealthTimer;
     public bool isConstant;
+    public bool enableLayeredHPBar; // if disabled, need to have maxHealth be the limit (consolodate health and overhealth into one bar)
 
     void Start()
     {
@@ -85,24 +86,39 @@ public class PlayerHealth : Health, IDamageable
             {
                 currentHealth = maxHealth; // Ensure health does not exceed max health
                 currentOverhealth += regenRate * Time.deltaTime; // Regenerate overhealth
+
                 OnOverhealthChanged.Invoke(currentOverhealth);
             }
         }
         else
         {
-            if (currentHealth < maxHealth)
+            if (enableLayeredHPBar)
+            {
+                if (currentHealth < maxHealth)
+                {
+                    currentHealth += regenRate;
+                    currentHealth = Mathf.Min(currentHealth, maxHealth);
+                    OnHealthChanged?.Invoke(currentHealth);
+                }
+                else
+                {
+                    currentHealth = maxHealth;
+                    currentOverhealth += regenRate; // Regenerate overhealth
+                    OnOverhealthChanged.Invoke(currentOverhealth);
+                }
+            }
+            else
             {
                 currentHealth += regenRate;
                 currentHealth = Mathf.Min(currentHealth, maxHealth);
                 OnHealthChanged?.Invoke(currentHealth);
-            }
-            else
-            {
-                currentHealth = maxHealth;
-                currentOverhealth += regenRate; // Regenerate overhealth
-                OnOverhealthChanged.Invoke(currentOverhealth);
-            }
 
+                if (currentHealth >= maxHealth)
+                {
+                    currentHealth = maxHealth; // Ensure health does not exceed max health
+                    Die();
+                }
+            }
 
             if (activeRegenBuffer != regenBufferTime)
             {
@@ -146,7 +162,30 @@ public class PlayerHealth : Health, IDamageable
 
     public override void TakeDamage(float dmg)
     {
-        if (currentOverhealth > 0) 
+        if (enableLayeredHPBar) TakeDamageLayered(dmg);
+        else TakeDamageSingle(dmg);
+
+        bool isHealAttack = dmg < 0;
+
+        OnDamageTaken?.Invoke(isHealAttack);
+        activeRegenBuffer = regenBufferTime; // Reset the regeneration buffer time after taking damage
+    }
+    private void TakeDamageSingle(float dmg)
+    {
+        currentHealth -= dmg;
+
+        bool dead = currentHealth <= 0 || currentHealth >= maxHealth;
+        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth); // Ensure health does not go below 0 or above max health
+
+        OnHealthChanged?.Invoke(currentHealth);
+        if(dead)
+        {
+            Die();
+        }
+    }
+    private void TakeDamageLayered(float dmg)
+    {
+        if (currentOverhealth > 0)
         {
             currentOverhealth -= dmg;
             OnOverhealthChanged.Invoke(currentOverhealth);
@@ -162,11 +201,12 @@ public class PlayerHealth : Health, IDamageable
         }
         else
         {
-            if((currentHealth - dmg) > maxHealth) // If the damage would put us above max health, add to overhealth instead
+            if ((currentHealth - dmg) > maxHealth) // If the damage would put us above max health, add to overhealth instead
             {
                 float excessHealth = (currentHealth - dmg) - maxHealth;
-                if (excessHealth > 0) { 
-                    currentHealth = maxHealth; 
+                if (excessHealth > 0)
+                {
+                    currentHealth = maxHealth;
                     currentOverhealth += excessHealth;
                 }
                 else
@@ -177,8 +217,8 @@ public class PlayerHealth : Health, IDamageable
                 OnHealthChanged?.Invoke(currentHealth);
                 OnOverhealthChanged?.Invoke(currentOverhealth);
             }
-            else 
-            { 
+            else
+            {
                 currentHealth -= dmg;
                 OnHealthChanged?.Invoke(currentHealth);
 
@@ -189,21 +229,21 @@ public class PlayerHealth : Health, IDamageable
                 }
             }
         }
-
-        bool isHealAttack = dmg < 0;
-
-        OnDamageTaken?.Invoke(isHealAttack);
-        activeRegenBuffer = regenBufferTime; // Reset the regeneration buffer time after taking damage
     }
+
     public void ClearOverhealth()
     {
-        currentOverhealth = 0;
-        OnOverhealthChanged.Invoke(currentOverhealth);
+        if(enableLayeredHPBar)
+        { 
+            currentOverhealth = 0;
+            OnOverhealthChanged.Invoke(currentOverhealth);
+
+            activeOverhealthTimerBuffer = overhealthTimerBuffer; // Reset the overhealth timer buffer after taking damage to overhealth
+        }
 
         currentHealth -= maxHealth * 0.1f;
         OnHealthChanged.Invoke(currentHealth);
 
-        activeOverhealthTimerBuffer = overhealthTimerBuffer; // Reset the overhealth timer buffer after taking damage to overhealth
         activeRegenBuffer = regenBufferTime;
     }
     public override void Die()
