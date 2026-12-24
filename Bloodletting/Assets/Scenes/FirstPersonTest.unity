@@ -3689,7 +3689,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5516227701486839148, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
       propertyPath: enableRegen
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5516227701486839148, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
       propertyPath: <maxHealth>k__BackingField
@@ -3718,6 +3718,50 @@ PrefabInstance:
     - target: {fileID: 5516227701486839148, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
       propertyPath: OnDamageTaken.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: moveSpeed
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: mask.m_Bits
+      value: 1087
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: acceleration
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: deceleration
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: maxMoveSpeed
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: gravityFall.m_Curve.Array.data[1].time
+      value: 0.31255984
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: gravityFall.m_Curve.Array.data[1].value
+      value: 2.0080793
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: gravityFall.m_Curve.Array.data[0].inSlope
+      value: 2.0063128
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: gravityFall.m_Curve.Array.data[2].inSlope
+      value: 0.0013287816
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: gravityFall.m_Curve.Array.data[0].outSlope
+      value: 2.0063128
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509914910116771115, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
+      propertyPath: gravityFall.m_Curve.Array.data[2].outSlope
+      value: 0.0013287816
       objectReference: {fileID: 0}
     - target: {fileID: 8269306616558512839, guid: e65d8dff1659fe44288a0ef6fd9339f0, type: 3}
       propertyPath: m_Name

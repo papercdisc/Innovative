@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class PlayerMovement3D : MonoBehaviour
 {
@@ -24,7 +25,10 @@ public class PlayerMovement3D : MonoBehaviour
     [SerializeField] LayerMask mask;
 
     [Header("Movement Settings")]
-    public float moveSpeed = 5f;
+    public float moveSpeed ;
+    public float maxMoveSpeed = 5f;
+    public float acceleration = 6f;
+    public float deceleration = 6f;
 
     Vector3 moveDir;
     float yRot; // to be used for rotation updates from the camera script down the line
@@ -46,6 +50,9 @@ public class PlayerMovement3D : MonoBehaviour
     [SerializeField] AnimationCurve gravityFall;
 
     [SerializeField] float maxFallSpeed;
+    Vector3 storedJumpDir;
+    float storedMoveSpeed;
+    Quaternion storedYawRot; // yaw rotation last frame
     float launchVel;
 
     private void Start()
@@ -73,7 +80,11 @@ public class PlayerMovement3D : MonoBehaviour
         Quaternion yawRot = Quaternion.Euler(0f, FirstPersonCam.Instance.Yaw, 0f); // get the camera yaw to calculate current facing direction
         Vector3 input = new Vector3(getInput.MoveInput.x, 0f, getInput.MoveInput.y);
 
-        //moveDir = orientation.forward * getInput.MoveInput.y + orientation.right * getInput.MoveInput.x; // calculate direction based on fwd+back and left+right input
+        float moveSpeedMultiplier = input.magnitude > 0.1f ? acceleration : deceleration; // if there is any directional input, accelerate, otherwise decelerate
+        float targetSpeed = input.magnitude > 0.1f ? maxMoveSpeed : 0f; // if there is any directional input, target speed is maxMoveSpeed, otherwise target speed is 0
+        float currentSpeed = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z).magnitude; // current horizontal speed
+
+        moveSpeed = Mathf.Lerp(currentSpeed, targetSpeed, moveSpeedMultiplier * Time.fixedDeltaTime); // smoothly interpolate between current speed and target speed based on acceleration/deceleration
 
         Vector3 newVel = yawRot * input.normalized * moveSpeed; // calculate new velocity based on direction and speed
 
@@ -105,7 +116,10 @@ public class PlayerMovement3D : MonoBehaviour
 
         // ~~~ apply jump force ~~~
         rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z); // reset y velocity to 0 before applying jump force
-        rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        storedJumpDir = rb.linearVelocity.normalized; 
+        storedMoveSpeed = rb.linearVelocity.magnitude; 
+
+        rb.AddForce((Vector3.up * jumpForce), ForceMode.Impulse);
         launchVel = rb.linearVelocity.y; // store the launch velocity for gravity calculations
 
         // === COOLDOWN HANDLING ===
@@ -117,6 +131,33 @@ public class PlayerMovement3D : MonoBehaviour
         if (isGrounded) return;
 
         float velY = rb.linearVelocity.y; // current y velocity
+
+        Quaternion yawRot = Quaternion.Euler(0f, FirstPersonCam.Instance.Yaw, 0f); // get the camera yaw to calculate current facing direction
+        Vector3 input = new Vector3(getInput.MoveInput.x, 0f, getInput.MoveInput.y);
+        if(input.magnitude > 0.1f) // if there is any directional input, update the stored jump direction to allow for slight adjustments in-air based on player input
+        {
+            // gradually turn jump towards input dir * camera yaw
+            Vector3 desiredDir = (yawRot * input).normalized;
+            Vector3 currentDir = storedJumpDir;
+            float turnRate = 2.5f; // how quickly to turn towards the desired direction
+
+            if(getInput.MoveInput.y != 0)  // linear vs spherical interploation based on whether the player is moving forward/backward or strafing
+            {
+                storedJumpDir = Vector3.Lerp(currentDir, desiredDir, (turnRate * 4) * Time.fixedDeltaTime); 
+
+            }
+            else
+            {
+                storedJumpDir = Vector3.Slerp(currentDir, desiredDir, turnRate * Time.fixedDeltaTime);
+            }
+
+            storedMoveSpeed = moveSpeed;
+        }
+        // want to allow for gradual adjustment of direction based on camera's forward direction (but not full control)
+
+        Vector3 dirToMove = new Vector3(storedJumpDir.x * storedMoveSpeed, velY, storedJumpDir.z * storedMoveSpeed); // preserve momentum in the stored jump direction while allowing for slight adjustments based on input
+        
+        rb.linearVelocity = dirToMove;
 
         if (velY > 0) // rising
         {
@@ -138,6 +179,25 @@ public class PlayerMovement3D : MonoBehaviour
     {
         Vector3 rayOrigin = transform.position + Vector3.up * 0.1f; // slightly above the player's position just in case
         isGrounded = Physics.Raycast(rayOrigin, Vector3.down, 0.3f, mask);
+
+        Ray[] diagonalChecks = new Ray[] {
+            new Ray (rayOrigin, (Vector3.down + Vector3.forward).normalized), // 45 degree downward diagonal (for checking steep slopes)
+            new Ray (rayOrigin, (Vector3.down - Vector3.forward).normalized),
+            new Ray (rayOrigin, (Vector3.down + Vector3.right).normalized),
+            new Ray (rayOrigin, (Vector3.down - Vector3.right).normalized)
+        };
+
+        if(!isGrounded) // if not considered grounded, check diagonals
+        {
+            foreach (Ray ray in diagonalChecks)
+            {
+                if (Physics.Raycast(ray, 0.3f, mask))
+                {
+                    isGrounded = true;
+                    break;
+                }
+            }
+        }
     }
     void ResetJump()
     {
