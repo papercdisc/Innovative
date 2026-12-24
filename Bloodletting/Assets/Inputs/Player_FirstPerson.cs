@@ -145,6 +145,15 @@ public partial class @Player_FirstPerson: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Dash"",
+                    ""type"": ""Button"",
+                    ""id"": ""0e6c5a0b-4bbf-4e8b-b8b4-627b4ffd9f3b"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -323,6 +332,28 @@ public partial class @Player_FirstPerson: IInputActionCollection2, IDisposable
                     ""action"": ""RetrieveKnife"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""73d8543d-d62b-4179-b1e2-7a1abd41af49"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Dash"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""12fbc649-6ef0-4074-aa93-06f2324dc14e"",
+                    ""path"": ""<Gamepad>/buttonEast"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Dash"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -365,6 +396,7 @@ public partial class @Player_FirstPerson: IInputActionCollection2, IDisposable
         m_Actions_ADS = m_Actions.FindAction("ADS", throwIfNotFound: true);
         m_Actions_Attack = m_Actions.FindAction("Attack", throwIfNotFound: true);
         m_Actions_RetrieveKnife = m_Actions.FindAction("RetrieveKnife", throwIfNotFound: true);
+        m_Actions_Dash = m_Actions.FindAction("Dash", throwIfNotFound: true);
         // Menus
         m_Menus = asset.FindActionMap("Menus", throwIfNotFound: true);
         m_Menus_Newaction = m_Menus.FindAction("New action", throwIfNotFound: true);
@@ -455,6 +487,7 @@ public partial class @Player_FirstPerson: IInputActionCollection2, IDisposable
     private readonly InputAction m_Actions_ADS;
     private readonly InputAction m_Actions_Attack;
     private readonly InputAction m_Actions_RetrieveKnife;
+    private readonly InputAction m_Actions_Dash;
     /// <summary>
     /// Provides access to input actions defined in input action map "Actions".
     /// </summary>
@@ -490,6 +523,10 @@ public partial class @Player_FirstPerson: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Actions/RetrieveKnife".
         /// </summary>
         public InputAction @RetrieveKnife => m_Wrapper.m_Actions_RetrieveKnife;
+        /// <summary>
+        /// Provides access to the underlying input action "Actions/Dash".
+        /// </summary>
+        public InputAction @Dash => m_Wrapper.m_Actions_Dash;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -534,6 +571,9 @@ public partial class @Player_FirstPerson: IInputActionCollection2, IDisposable
             @RetrieveKnife.started += instance.OnRetrieveKnife;
             @RetrieveKnife.performed += instance.OnRetrieveKnife;
             @RetrieveKnife.canceled += instance.OnRetrieveKnife;
+            @Dash.started += instance.OnDash;
+            @Dash.performed += instance.OnDash;
+            @Dash.canceled += instance.OnDash;
         }
 
         /// <summary>
@@ -563,6 +603,9 @@ public partial class @Player_FirstPerson: IInputActionCollection2, IDisposable
             @RetrieveKnife.started -= instance.OnRetrieveKnife;
             @RetrieveKnife.performed -= instance.OnRetrieveKnife;
             @RetrieveKnife.canceled -= instance.OnRetrieveKnife;
+            @Dash.started -= instance.OnDash;
+            @Dash.performed -= instance.OnDash;
+            @Dash.canceled -= instance.OnDash;
         }
 
         /// <summary>
@@ -741,6 +784,13 @@ public partial class @Player_FirstPerson: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnRetrieveKnife(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Dash" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDash(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Menus" which allows adding and removing callbacks.

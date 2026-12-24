@@ -207,6 +207,7 @@ public class KnifeProjectile : MonoBehaviour
             {
                 state = KnifeProjState.CanPickup;
                 rb.isKinematic = true;
+                col.isTrigger = false;
             }
         }
     }

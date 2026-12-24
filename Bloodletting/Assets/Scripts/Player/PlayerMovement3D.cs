@@ -199,6 +199,8 @@ public class PlayerMovement3D : MonoBehaviour
             }
         }
     }
+    // check for wall (but only if player is not grounded)
+
     void ResetJump()
     {
         canJump = true;
